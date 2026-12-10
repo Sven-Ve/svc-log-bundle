@@ -563,3 +563,8 @@
 ## Version 10.8.1
 *Fri, 23 Oct 2026 19:22:43 +0000*
 - fix github actions workflow
+
+
+## Version 10.8.2
+*Thu, 10 Dec 2026 19:02:42 +0000*
+- ready for symfony 8.2
