@@ -17,6 +17,7 @@ use Svc\LogBundle\Command\PurgeLogsCommand;
 use Svc\LogBundle\Command\StatMonthlyCommand;
 use Svc\LogBundle\Controller\DailySummaryController;
 use Svc\LogBundle\Controller\LogViewerController;
+use Svc\LogBundle\Controller\MetricsController;
 use Svc\LogBundle\DataProvider\GeneralDataProvider;
 use Svc\LogBundle\Entity\DailySumDef;
 use Svc\LogBundle\EventListener\HttpExceptionListener;
@@ -27,6 +28,7 @@ use Svc\LogBundle\Service\DailySummaryHelper;
 use Svc\LogBundle\Service\EventLog;
 use Svc\LogBundle\Service\LoggerHelper;
 use Svc\LogBundle\Service\LogStatistics;
+use Svc\LogBundle\Service\MetricsHelper;
 use Svc\LogBundle\Service\PurgeHelper;
 use Svc\LogBundle\Service\StatsHelper;
 use Psr\Log\LoggerInterface;
@@ -52,6 +54,7 @@ return static function (ContainerConfigurator $containerConfigurator): void {
     $services->set(LoggerHelper::class);
     $services->set(PurgeHelper::class);
     $services->set(BatchHelper::class);
+    $services->set(MetricsHelper::class);
     $services->set(DailySummaryHelper::class)
         ->args([service(GeneralDataProvider::class)]);
 
@@ -72,6 +75,7 @@ return static function (ContainerConfigurator $containerConfigurator): void {
     $services->set(LogViewerController::class)
         ->args([service(GeneralDataProvider::class)]);
     $services->set(DailySummaryController::class);
+    $services->set(MetricsController::class);
 
     // Entities
     $services->set(DailySumDef::class);

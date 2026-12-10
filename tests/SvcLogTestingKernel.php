@@ -15,6 +15,7 @@ namespace Svc\LogBundle\Tests;
 
 use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
 use Jbtronics\SettingsBundle\JbtronicsSettingsBundle;
+use Svc\LogBundle\Controller\MetricsController;
 use Svc\LogBundle\SvcLogBundle;
 use Svc\UtilBundle\SvcUtilBundle;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
@@ -89,6 +90,10 @@ class SvcLogTestingKernel extends Kernel
 
         $container->loadFromExtension('svc_log', [
             'need_admin_for_view' => false,
+            'metrics' => [
+                'token' => 'test-token',
+                'prefix' => 'test',
+            ],
         ]);
     }
 
@@ -100,5 +105,6 @@ class SvcLogTestingKernel extends Kernel
     private function configureRoutes(RoutingConfigurator $routes)
     {
         $routes->import(__DIR__ . '/../config/routes.php')->prefix('/svc-log');
+        $routes->add('svc_log_metrics', '/metrics')->controller(MetricsController::class)->methods(['GET']);
     }
 }

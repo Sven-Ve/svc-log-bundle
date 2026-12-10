@@ -568,3 +568,8 @@
 ## Version 10.8.2
 *Thu, 10 Dec 2026 19:02:42 +0000*
 - ready for symfony 8.2
+
+
+## Version 10.9.0
+*Thu, 10 Dec 2026 20:56:07 +0000*
+- add prometheus metrics, see documentation for details

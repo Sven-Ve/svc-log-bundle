@@ -321,4 +321,62 @@ class SvcLogRepository extends ServiceEntityRepository
 
         return $query->getQuery()->getSingleResult()['sourceTypeCount'];
     }
+
+    /**
+     * highest id in the log table (0 if empty).
+     */
+    public function getMaxId(): int
+    {
+        return (int) $this->createQueryBuilder('s')
+          ->select('MAX(s.id)')
+          ->getQuery()
+          ->getSingleScalarResult();
+    }
+
+    /**
+     * highest id above $afterId of an entry logged before $before (null if none).
+     */
+    public function getMaxIdBefore(int $afterId, \DateTimeInterface $before): ?int
+    {
+        $maxId = $this->createQueryBuilder('s')
+          ->select('MAX(s.id)')
+          ->where('s.id > :afterId')
+          ->andWhere('s.logDate < :before')
+          ->setParameter('afterId', $afterId)
+          ->setParameter('before', $before)
+          ->getQuery()
+          ->getSingleScalarResult();
+
+        return $maxId === null ? null : (int) $maxId;
+    }
+
+    /**
+     * count entries in the id range ]$afterId, $toId] by source type, log level and bot flag.
+     *
+     * @return list<array{sourceType: int, logLevel: LogLevel, bot: bool, logCount: int}>
+     */
+    public function countByIdRange(int $afterId, int $toId): array
+    {
+        $rows = $this->createQueryBuilder('s')
+          ->select('s.sourceType, s.logLevel, s.bot, COUNT(s.id) AS logCount')
+          ->where('s.id > :afterId')
+          ->andWhere('s.id <= :toId')
+          ->setParameter('afterId', $afterId)
+          ->setParameter('toId', $toId)
+          ->groupBy('s.sourceType, s.logLevel, s.bot')
+          ->getQuery()
+          ->getResult();
+
+        $result = [];
+        foreach ($rows as $row) {
+            $result[] = [
+                'sourceType' => (int) $row['sourceType'],
+                'logLevel' => $row['logLevel'],
+                'bot' => (bool) $row['bot'],
+                'logCount' => (int) $row['logCount'],
+            ];
+        }
+
+        return $result;
+    }
 }

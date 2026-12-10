@@ -12,8 +12,8 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-$version = '10.8.2';
-$message = 'ready for symfony 8.2';
+$version = '10.9.0';
+$message = 'add prometheus metrics, see documentation for details';
 
 echo "Running phpstan:\n";
 system('composer run-script phpstan', $res);

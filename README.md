@@ -27,4 +27,5 @@ For older versions: use v3.x (Symfony <6.1) or v5.x (PHP <8.4)
 * [Kernel Exception Logger](docs/kernel_logger.md) - Automatic exception logging
 * [Reports](docs/report.md) - Web interface for viewing logs  
 * [Statistics](docs/statistics.md) - Monthly statistics and data analysis
+* [Prometheus Metrics](docs/metrics.md) - Log counters and app gauges for Prometheus
 * [Changelog](CHANGELOG.md) - Version history and changes

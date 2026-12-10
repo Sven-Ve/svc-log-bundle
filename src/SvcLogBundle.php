@@ -20,6 +20,8 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 
+use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
+
 final class SvcLogBundle extends AbstractBundle
 {
     public function getPath(): string
@@ -71,6 +73,24 @@ final class SvcLogBundle extends AbstractBundle
             ->integerNode('critical_level')->min(4)->max(8)->defaultValue(6)->info('Log level for critical errors - http code 500 (only 4..8 allowed)')->end()
             ->booleanNode('disable_404_to_logger')->defaultFalse()->info('do not send http 404 to logger (and maybe mail)')->end()
             ->integerNode('extra_sleep_time')->min(0)->max(5)->defaultValue(0)->info('adds an extra sleep after every 404 error (in seconds, max. 5)')->end()
+            ->end()
+            ->end()
+            ->arrayNode('metrics')->addDefaultsIfNotSet()->info('Prometheus metrics endpoint, see documentation')
+            ->children()
+            ->stringNode('token')->defaultNull()->info('Bearer token for the metrics endpoint, endpoint is disabled (404) if empty')->example('%env(METRICS_TOKEN)%')->end()
+            ->stringNode('prefix')
+            ->defaultValue('app')
+            ->info('Prefix for all metric names (snake_case)')
+            ->validate()
+            ->ifTrue(static fn (string $prefix): bool => !preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $prefix))
+            ->thenInvalid('Invalid metrics prefix %s, allowed: letters, digits and underscore')
+            ->end()
+            ->end()
+            ->stringNode('definition_class')
+            ->defaultNull()
+            ->info('Service class implementing MetricsDefinitionInterface (event types and gauges)')
+            ->example('App\Service\MetricsDefinition')
+            ->end()
             ->end()
             ->end()
 
@@ -128,6 +148,17 @@ final class SvcLogBundle extends AbstractBundle
             ->arg(7, $config['daily_summary']['mail_subject'])
             ->arg(8, $config['daily_summary']['definition_class'])
             ->arg(9, $config['daily_summary']['destination_email'])
+        ;
+
+        $container->services()
+            ->get('Svc\LogBundle\Service\MetricsHelper')
+            ->arg('$definition', null !== $config['metrics']['definition_class'] ? service($config['metrics']['definition_class']) : null)
+            ->arg('$prefix', $config['metrics']['prefix'])
+        ;
+
+        $container->services()
+            ->get('Svc\LogBundle\Controller\MetricsController')
+            ->arg('$token', $config['metrics']['token'])
         ;
 
         $container->services()
